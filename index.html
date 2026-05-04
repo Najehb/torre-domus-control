@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torre Domus - Control de Evaporadoras</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Encabezado -->
+    <header>
+        <h1>🏢 Torre Domus</h1>
+        <h2>Control de Evaporadoras de Aire Acondicionado</h2>
+        <p id="fecha-actual"></p>
+    </header>
+
+    <!-- Panel de Resumen (Dashboard) -->
+    <section class="dashboard">
+        <div class="tarjeta-resumen encendidos">
+            <div class="icono">🟢</div>
+            <div class="datos">
+                <span class="numero" id="total-encendidos">0</span>
+                <span class="etiqueta">Encendidos</span>
+            </div>
+        </div>
+        <div class="tarjeta-resumen apagados">
+            <div class="icono">🔴</div>
+            <div class="datos">
+                <span class="numero" id="total-apagados">0</span>
+                <span class="etiqueta">Apagados</span>
+            </div>
+        </div>
+        <div class="tarjeta-resumen total">
+            <div class="icono">📊</div>
+            <div class="datos">
+                <span class="numero" id="total-equipos">325</span>
+                <span class="etiqueta">Total Evaporadoras</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Desglose por Niveles -->
+    <section class="resumen-niveles">
+        <h3>📋 Estado por Nivel</h3>
+        <div id="resumen-por-nivel">
+            <!-- Se llenará dinámicamente -->
+        </div>
+    </section>
+
+    <!-- Contenedor principal -->
+    <main>
+        <!-- Formulario de Registro -->
+        <section class="formulario">
+            <h2>📝 Registrar Evaporadora</h2>
+            
+            <div class="campo">
+                <label for="piso">Nivel (1-13):</label>
+                <select id="piso" required>
+                    <option value="">Selecciona un nivel...</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="numero-equipo">Número de Evaporadora (1-25):</label>
+                <select id="numero-equipo" required>
+                    <option value="">Selecciona número...</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="ubicacion-especifica">Ubicación específica (opcional):</label>
+                <input type="text" id="ubicacion-especifica" placeholder="Ej: Oficina 502, Pasillo principal, Sala de reuniones">
+            </div>
+
+            <div class="campo">
+                <label for="estado">Estado:</label>
+                <select id="estado">
+                    <option value="encendido">🟢 Encendido</option>
+                    <option value="apagado">🔴 Apagado</option>
+                    <option value="mantenimiento">🟡 En Mantenimiento</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="responsable">Responsable:</label>
+                <input type="text" id="responsable" placeholder="Tu nombre" required>
+            </div>
+
+            <div class="campo">
+                <label for="notas">Notas adicionales (opcional):</label>
+                <textarea id="notas" rows="2" placeholder="Observaciones, horario programado, etc."></textarea>
+            </div>
+
+            <div class="botones-formulario">
+                <button onclick="agregarRegistro()" class="btn-principal">💾 Registrar Evaporadora</button>
+                <button onclick="actualizarMultiples()" class="btn-secundario">⚡ Registro Rápido por Nivel</button>
+            </div>
+        </section>
+
+        <!-- Registros Guardados -->
+        <section class="registros">
+            <h2>📋 Historial de Registros</h2>
+            
+            <div class="controles-lista">
+                <div class="filtros">
+                    <input type="text" id="busqueda" placeholder="🔍 Buscar por nivel, número, responsable..." onkeyup="filtrarRegistros()">
+                    <select id="filtro-estado" onchange="filtrarRegistros()">
+                        <option value="todos">Todos los estados</option>
+                        <option value="encendido">🟢 Encendidos</option>
+                        <option value="apagado">🔴 Apagados</option>
+                        <option value="mantenimiento">🟡 Mantenimiento</option>
+                    </select>
+                    <select id="filtro-piso" onchange="filtrarRegistros()">
+                        <option value="todos">Todos los niveles</option>
+                    </select>
+                </div>
+                <div class="acciones-lista">
+                    <button onclick="exportarDatos()" class="btn-exportar">📥 Exportar CSV</button>
+                    <button onclick="limpiarRegistrosVisibles()" class="btn-limpiar">🗑️ Gestionar Registros</button>
+                </div>
+            </div>
+
+            <div id="lista-registros">
+                <!-- Registros dinámicos -->
+            </div>
+
+            <div class="paginacion" id="paginacion">
+                <!-- Controles de paginación -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal para registro rápido por nivel -->
+    <div id="modal-rapido" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar" onclick="cerrarModal()">&times;</span>
+            <h3>⚡ Registro Rápido por Nivel</h3>
+            <p>Selecciona un nivel para actualizar todas sus evaporadoras</p>
+            
+            <div class="campo">
+                <label for="nivel-rapido">Nivel:</label>
+                <select id="nivel-rapido">
+                    <option value="">Selecciona nivel...</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="estado-rapido">Nuevo estado para todo el nivel:</label>
+                <select id="estado-rapido">
+                    <option value="encendido">🟢 Todas Encendidas</option>
+                    <option value="apagado">🔴 Todas Apagadas</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="responsable-rapido">Responsable:</label>
+                <input type="text" id="responsable-rapido" placeholder="Tu nombre">
+            </div>
+
+            <button onclick="aplicarRegistroRapido()">✅ Aplicar a Todo el Nivel</button>
+            <button onclick="cerrarModal()" class="btn-cancelar">Cancelar</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Torre Domus - Sistema de Control de Evaporadoras | Total: 13 niveles × 25 equipos = 325 evaporadoras</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
